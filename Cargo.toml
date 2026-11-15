@@ -1,6 +1,6 @@
 [package]
 name = "cyclone_id"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 authors = ["whs31 <whs31@github.io>"]
