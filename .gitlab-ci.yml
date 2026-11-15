@@ -1,0 +1,31 @@
+# `cyclone-id` .deb for the DE10-Nano (armhf) and the `cyclone_id` crate for the `whs31` Cargo registry.
+# Tags publish both; the tag must be the crate version.
+
+stages: [build, test, package, publish]
+
+include:
+  - project: devops/ci
+    file: armv7.yml
+  - project: devops/ci
+    file: x86_64.yml
+  - project: devops/ci
+    file: rust.yml
+
+quality:rust:x86_64:
+  extends: .quality:rust:x86_64
+  variables:
+    RUSTFMT_TOOLCHAIN: nightly
+
+build:rust:armv7:
+  extends: .build:rust:armv7
+
+package:debian:armv7:
+  extends: .package:debian:armv7
+
+publish:debian:armv7:
+  extends: .publish:debian:armv7
+  needs: ["package:debian:armv7"]
+
+publish:cargo:
+  extends: .publish:cargo
+  needs: ["package:debian:armv7"]
