@@ -1,8 +1,7 @@
 [package]
 name = "cyclone_id"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
-rust-version = "1.85"
 authors = ["whs31 <whs31@github.io>"]
 description = "Reads the factory-unique Cyclone V chip ID (ALTCHIP_ID) of a DE10-Nano through the FPGA lightweight bridge"
 license = "MIT"
@@ -10,10 +9,7 @@ repository = "https://git.whs31.com/quasar/cyclone-id"
 readme = "README.md"
 keywords = ["fpga", "cyclone-v", "de10-nano", "chip-id"]
 publish = ["whs31"]
-exclude = ["/.gitlab-ci.yml", "/rust-toolchain.toml"]
-
-[lib]
-name = "cyclone_id"
+exclude = ["/.gitlab-ci.yml"]
 
 [[bin]]
 name = "cyclone-id"

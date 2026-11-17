@@ -21,22 +21,17 @@ fn parse_address(text: &str) -> Option<u64> {
 fn main() -> ExitCode {
   let args: Vec<String> = std::env::args().skip(1).collect();
   let mut reader = cyclone_id::Reader::new();
-  match args
-    .iter()
-    .map(String::as_str)
-    .collect::<Vec<_>>()
-    .as_slice()
-  {
+  match args.as_slice() {
     [] => {}
-    ["-h" | "--help"] => {
+    [flag] if matches!(flag.as_str(), "-h" | "--help") => {
       println!("{USAGE}");
       return ExitCode::SUCCESS;
     }
-    ["-V" | "--version"] => {
+    [flag] if matches!(flag.as_str(), "-V" | "--version") => {
       println!("cyclone-id {}", env!("CARGO_PKG_VERSION"));
       return ExitCode::SUCCESS;
     }
-    ["--address", address] => match parse_address(address) {
+    [flag, address] if flag == "--address" => match parse_address(address) {
       Some(address) => reader = reader.address(address),
       None => {
         eprintln!("cyclone-id: invalid address: {address}");

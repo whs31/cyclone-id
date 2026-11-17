@@ -23,7 +23,7 @@ pub(crate) struct DevMem {
 impl DevMem {
   /// Maps `words` 32-bit registers starting at the 4-byte aligned `address`.
   pub(crate) fn map(device: &Path, address: u64, words: usize) -> Result<Self> {
-    if address % 4 != 0 || words == 0 {
+    if !address.is_multiple_of(4) || words == 0 {
       return Err(Error::InvalidAddress(address));
     }
     let file = OpenOptions::new()
