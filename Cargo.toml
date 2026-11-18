@@ -1,6 +1,6 @@
 [package]
 name = "cyclone_id"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 authors = ["whs31 <whs31@github.io>"]
 description = "Reads the factory-unique Cyclone V chip ID (ALTCHIP_ID) of a DE10-Nano through the FPGA lightweight bridge"
@@ -14,10 +14,17 @@ exclude = ["/.gitlab-ci.yml"]
 [[bin]]
 name = "cyclone-id"
 path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["std", "dep:clap"]
+std = ["dep:libc", "thiserror/std"]
 
 [dependencies]
-libc = "0.2"
-thiserror = "2"
+clap = { version = "4", features = ["derive"], optional = true }
+libc = { version = "0.2", optional = true }
+thiserror = { version = "2", default-features = false }
 
 [dev-dependencies]
 tempfile = "3"

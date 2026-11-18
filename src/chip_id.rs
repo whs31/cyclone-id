@@ -1,4 +1,4 @@
-use std::{fmt, str::FromStr};
+use core::{fmt, str::FromStr};
 
 use crate::{Error, Result};
 
@@ -39,6 +39,8 @@ impl FromStr for ChipId {
 
 #[cfg(test)]
 mod tests {
+  use std::string::ToString;
+
   use super::*;
 
   #[test]

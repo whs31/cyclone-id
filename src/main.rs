@@ -1,50 +1,32 @@
 //! `cyclone-id`: prints this DE10-Nano's Cyclone V chip ID, for provisioning and diagnostics.
 
-use std::process::ExitCode;
+use std::{num::ParseIntError, process::ExitCode};
 
-const USAGE: &str = "\
-Usage: cyclone-id [--address PHYS_ADDR]
+use clap::Parser;
+use cyclone_id::{DE10_CHIP_ID_ADDRESS, Reader};
 
-Prints the factory-unique 64-bit chip ID of this DE10-Nano's Cyclone V FPGA as 16 hex
-digits, read from the ALTCHIP_ID wrapper of the QuaSAR FPGA image (default address
-0xff200500). Needs root for /dev/mem.
+/// Prints this DE10-Nano's 64-bit Cyclone V chip ID as 16 hex digits.
+///
+/// Reads the QuaSAR FPGA image's ALTCHIP_ID wrapper through /dev/mem (requires root).
+/// Use the output with `gkt device-id --source` for licenses bound to this board.
+#[derive(Parser)]
+#[command(name = "cyclone-id", version)]
+struct Args {
+  /// Physical address in decimal or 0x-prefixed hex [default: 0xff200500].
+  #[arg(long, value_name = "PHYS_ADDR", value_parser = parse_address)]
+  address: Option<u64>,
+}
 
-The output is the --source of `gkt device-id` for licenses bound to this board.";
-
-fn parse_address(text: &str) -> Option<u64> {
+fn parse_address(text: &str) -> Result<u64, ParseIntError> {
   match text.strip_prefix("0x").or_else(|| text.strip_prefix("0X")) {
-    Some(hex) => u64::from_str_radix(hex, 16).ok(),
-    None => text.parse().ok(),
+    Some(hex) => u64::from_str_radix(hex, 16),
+    None => text.parse(),
   }
 }
 
 fn main() -> ExitCode {
-  let args: Vec<String> = std::env::args().skip(1).collect();
-  let mut reader = cyclone_id::Reader::new();
-  match args.as_slice() {
-    [] => {}
-    [flag] if matches!(flag.as_str(), "-h" | "--help") => {
-      println!("{USAGE}");
-      return ExitCode::SUCCESS;
-    }
-    [flag] if matches!(flag.as_str(), "-V" | "--version") => {
-      println!("cyclone-id {}", env!("CARGO_PKG_VERSION"));
-      return ExitCode::SUCCESS;
-    }
-    [flag, address] if flag == "--address" => match parse_address(address) {
-      Some(address) => reader = reader.address(address),
-      None => {
-        eprintln!("cyclone-id: invalid address: {address}");
-        return ExitCode::from(2);
-      }
-    },
-    _ => {
-      eprintln!("{USAGE}");
-      return ExitCode::from(2);
-    }
-  }
-
-  match reader.read() {
+  let address = Args::parse().address.unwrap_or(DE10_CHIP_ID_ADDRESS);
+  match Reader::new().address(address).read() {
     Ok(chip_id) => {
       println!("{chip_id}");
       ExitCode::SUCCESS
@@ -53,5 +35,19 @@ fn main() -> ExitCode {
       eprintln!("cyclone-id: {error}");
       ExitCode::FAILURE
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn accepts_decimal_and_hex_addresses() {
+    for address in ["256", "0x100", "0X100"] {
+      let args = Args::try_parse_from(["cyclone-id", "--address", address]).unwrap();
+      assert_eq!(args.address, Some(256));
+    }
+    assert!(Args::try_parse_from(["cyclone-id", "--address", "0xxyz"]).is_err());
   }
 }
